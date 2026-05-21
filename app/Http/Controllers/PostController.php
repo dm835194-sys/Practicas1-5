@@ -3,28 +3,24 @@
 namespace App\Http\Controllers;
 
 use Illuminate\Http\Request;
-use App\Models\Post; // Importamos el modelo Post
-use App\Http\Requests\StorePostRequest; // Importamos el Form Request que creaste
+use App\Models\Post; 
+use App\Http\Requests\StorePostRequest; 
+use App\Http\Requests\StorePostWithAttachmentsRequest;
+use App\Services\FileService;
 
 class PostController extends Controller
 {
-    public function store(StorePostRequest $request)
+    public function store(StorePostWithAttachmentsRequest $request, FileService $fileService)
     {
-        // Creamos el post asociado automáticamente al usuario que inició sesión
-        $post = auth()->user()->posts()->create([
-            'title' => $request->title,
-            'content' => $request->content,
-            'category_id' => $request->category_id,
-            'published_at' => $request->published_at,
-        ]);
+        $post = auth()->user()->posts()->create($request->validated());
 
-        // Si el formulario envió etiquetas, las guardamos en la tabla pivote
-        if ($request->has('tags')) {
-            $post->tags()->attach($request->tags);
+        if ($request->hasFile('attachments')) {
+            foreach ($request->file('attachments') as $file) {
+                $fileService->storeAttachment($file, $post->id);
+            }
         }
 
-        // Nota: asume que crearás la ruta posts.show en el futuro
-        return redirect()->route('dashboard')->with('success', 'Post creado exitosamente');
+        return redirect()->route('dashboard')->with('success', 'Post y archivos guardados exitosamente');
     }
 
     public function update(StorePostRequest $request, Post $post)

@@ -3,9 +3,12 @@
 namespace App\Models;
 
 use Illuminate\Database\Eloquent\Model;
+use Illuminate\Database\Eloquent\Factories\HasFactory;
 
 class Comment extends Model
 {
+    use HasFactory;
+
     // Permitimos la asignación masiva para el contenido y las llaves foráneas
     protected $fillable = [
         'content', 

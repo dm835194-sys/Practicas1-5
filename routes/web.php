@@ -1,5 +1,7 @@
 <?php
 
+use App\Http\Controllers\Admin\DashboardController;
+use App\Http\Controllers\Admin\PostAdminController;
 use App\Http\Controllers\ProfileController;
 use App\Http\Controllers\PostController;
 use Illuminate\Support\Facades\Route;
@@ -16,8 +18,19 @@ Route::middleware(['auth', 'verified'])->group(function () {
         return view('dashboard');
     })->middleware('role:admin,editor')->name('dashboard');
 
-    // Rutas de posts (Comentadas por ahora hasta crear el PostController en la Práctica 2)
-    // Route::post('/posts', [PostController::class, 'store'])->middleware('role:editor');
+    // Grupo de rutas para el Administrador
+    Route::middleware(['auth', 'verified', 'role:admin'])->prefix('admin')->name('admin.')->group(function () {
+        Route::get('/dashboard', [DashboardController::class, 'index'])->name('dashboard');
+        Route::resource('/posts', PostAdminController::class);
+    });
+
+    // Ruta rápida para mostrar el formulario de creación
+    Route::get('/crear-post', function () {
+        return view('create'); 
+    });
+
+    // Rutas de posts activadas
+    Route::post('/posts', [PostController::class, 'store'])->name('posts.store');
     // Route::delete('/posts/{id}', [PostController::class, 'destroy'])->middleware('role:admin');
 });
 

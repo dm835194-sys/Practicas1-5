@@ -3,16 +3,21 @@
 namespace App\Models;
 
 use Illuminate\Database\Eloquent\Model;
+use Illuminate\Database\Eloquent\Factories\HasFactory;
+use App\Traits\Auditable;
 
 class Post extends Model
 {
+    use HasFactory, Auditable;
+
     // Campos permitidos para asignación masiva
     protected $fillable = [
+        'user_id', 
+        'category_id', 
         'title', 
         'content', 
-        'category_id', 
-        'published_at', 
-        'views'
+        'views', 
+        'published_at'
     ];
 
     public function category()
@@ -33,5 +38,10 @@ class Post extends Model
     public function comments()
     {
         return $this->hasMany(Comment::class);
+    }
+
+    public function attachments()
+    {
+        return $this->hasMany(Attachment::class);
     }
 }
